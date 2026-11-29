@@ -36,9 +36,7 @@ export DIST="$output" CRAFT_FONTS_REQUIRED=1 CARGO_NET_OFFLINE=true
 )
 
 test -f "$output/index.html"
-wasm_files=("$output"/*.wasm)
-test "${#wasm_files[@]}" -eq 1
-test "$(wc -c < "${wasm_files[0]}")" -le 26214400
+python3 "$ROOT/packaging/web/fit-wasm-asset.py" "$output" 26214400
 copy_docs "$output"
 cp "$ROOT/ATTRIBUTION.md" "$output/"
 printf 'FigCraft account editor built at %s\n' "$output"

@@ -29,6 +29,14 @@ and notices into the output directory. Parent assembly records the source tree
 and individual output hashes, and adapts the generated Trunk bootstrap for the
 site CSP. Keep the normal `packaging/web/package.sh` recipe for standalone.
 
+The WebOS account packaging command uses Python 3.11 or newer. For a compiled
+module over the release host's 25 MiB per-file limit, it publishes a
+deterministic gzip asset with integrity metadata. The bootstrap decodes it with
+the browser's `DecompressionStream` and passes the original bytes to the existing
+WebAssembly loader. `wasm-transport.json` records both digests. This path requires
+a browser with the [Compression Streams API](https://compression.spec.whatwg.org/).
+Trunk builds below the limit keep the normal `.wasm` URL and loading behavior.
+
 ## Parent connection
 
 Use a same-origin iframe at `figcraft/index.html?host=webos-account&profile=<owner>`.
