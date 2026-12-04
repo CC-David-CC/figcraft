@@ -265,6 +265,7 @@ impl FigApp {
                     }
                 }
                 "preview.close" => self.ui.preview = None,
+                "open.help" if self.services.account_window() => self.ui.shortcuts_panel = true,
                 "open.help" => self.services.open_url("https://getartcraft.com/apps/figcraft"),
                 // A link in text activated while editing (`text.openLink`): the engine checked it
                 // is a web or mail link.
@@ -359,5 +360,27 @@ impl FigApp {
         self.auto_save_tick(ctx, now);
         updates_ui::tick(self, ctx);
         self.logic_ticked = true;
+    }
+}
+
+#[cfg(test)]
+mod workspace_help_tests {
+    use super::*;
+
+    struct Workspace;
+    impl crate::Services for Workspace {
+        fn account_window(&self) -> bool {
+            true
+        }
+        fn open_url(&mut self, url: &str) {
+            panic!("workspace help opened {url}");
+        }
+    }
+
+    #[test]
+    fn help_page_displays_the_keyboard_reference_in_an_account_window() {
+        let mut app = FigApp::new(figcraft_engine::Session::default(), Box::new(Workspace));
+        app.run("help.page", json!({}));
+        assert!(app.ui.shortcuts_panel);
     }
 }

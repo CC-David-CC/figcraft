@@ -140,7 +140,7 @@ pub(crate) fn tab_strip<T: Copy + PartialEq>(ui: &mut egui::Ui, t: &Tokens, tabs
 }
 
 /// About ▸ About: the logo, version, blurb and links.
-fn about_body(ui: &mut egui::Ui, t: &Tokens) {
+fn about_body(ui: &mut egui::Ui, t: &Tokens, show_project_links: bool) {
     ui.horizontal(|ui| {
         let (r, _) = ui.allocate_exact_size(vec2(48.0, 48.0), Sense::hover());
         crate::theme::paint_app_icon(ui, r);
@@ -154,9 +154,11 @@ fn about_body(ui: &mut egui::Ui, t: &Tokens) {
     ui.label(tr(
         "Interface design and prototyping. A free, open-source, clean-room design tool written from scratch in Rust, part of the ArtCraft Crafting Apps.",
     ));
-    ui.add_space(8.0);
-    ui.hyperlink_to("getartcraft.com/apps/figcraft", "https://getartcraft.com/apps/figcraft");
-    ui.hyperlink_to(tr("Join us on Discord"), "https://discord.gg/artcraft");
+    if show_project_links {
+        ui.add_space(8.0);
+        ui.hyperlink_to("getartcraft.com/apps/figcraft", "https://getartcraft.com/apps/figcraft");
+        ui.hyperlink_to(tr("Join us on Discord"), "https://discord.gg/artcraft");
+    }
     ui.add_space(8.0);
     ui.label(
         RichText::new(tr("Dual-licensed MIT OR Apache-2.0. Made by the ArtCraft team and community.")).color(t.text_secondary).font(regular(11.0)),
@@ -223,9 +225,10 @@ pub fn show(app: &mut FigApp, ctx: &Context) {
             ui.set_width(ABOUT_WIDTH);
             tab_strip(ui, &t, &AboutTab::ALL, AboutTab::label, &mut app.ui.about_tab);
             ui.add_space(12.0);
+            let show_project_links = !app.services.account_window();
             match app.ui.about_tab {
-                AboutTab::About => about_body(ui, &t),
-                AboutTab::Contributors => crate::credits::contributors_ui(ui),
+                AboutTab::About => about_body(ui, &t, show_project_links),
+                AboutTab::Contributors => crate::credits::contributors_with_links(ui, show_project_links),
                 AboutTab::Models => crate::credits::models_ui(ui),
             }
         });
