@@ -3,8 +3,22 @@ use figcraft_engine::cmd::file::FileSnapshot;
 
 pub const MAX_CLIPBOARD_PNG_BYTES: usize = 256 * 1024 * 1024;
 
+/// Choices an account host handles for the native editor's File commands.
+pub enum AccountIntent {
+    Save { save_as: bool },
+    New(Value),
+    Open,
+    Close,
+}
+
 /// Platform services the app crate provides (file dialogs, clipboard, URLs).
 pub trait Services {
+    fn account_window(&self) -> bool {
+        false
+    }
+    fn account_intent(&mut self, _intent: AccountIntent) -> Result<(), String> {
+        Err("FigCraft has no account window.".into())
+    }
     /// Where the in-app agent keeps `agents.json` (its providers and API keys): the app's
     /// settings folder on the desktop. `None` in the browser, which keeps no keys.
     fn agent_config_path(&self) -> Option<std::path::PathBuf> {

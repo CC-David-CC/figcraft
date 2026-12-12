@@ -49,6 +49,8 @@
 //! prototypes as links. Not in host mode, where the host sends the files.
 
 #[cfg(target_arch = "wasm32")]
+mod account_host;
+#[cfg(target_arch = "wasm32")]
 mod api;
 #[cfg(test)]
 mod embed_entry_tests;

@@ -31,7 +31,51 @@ impl FigApp {
 
     /// Run a command, surfacing errors as a toast. Returns the result.
     pub fn run(&mut self, id: &str, params: Value) -> Option<Value> {
+        if self.account_command(id, &params) {
+            return None;
+        }
         self.run_command(id, &params).map_err(|e| self.failed(id, &e)).ok()
+    }
+
+    fn account_command(&mut self, id: &str, params: &Value) -> bool {
+        if self.services.account_window() {
+            use crate::AccountIntent;
+            match id {
+                "file.new" | "file.newBoard" => {
+                    let kind = if id == "file.newBoard" { "board" } else { "design" };
+                    self.account_intent(AccountIntent::New(json!({"kind": kind, "name": params.get("name")})));
+                    return true;
+                }
+                "file.newFromTemplate" => {
+                    self.account_intent(AccountIntent::New(
+                        json!({"kind": "template", "name": params.get("name"), "template": params.get("template")}),
+                    ));
+                    return true;
+                }
+                "file.open" | "file.openRecent" if params.get("data").is_none() && params.get("path").is_none() => {
+                    self.account_intent(AccountIntent::Open);
+                    return true;
+                }
+                "file.close" => {
+                    let target =
+                        params.get("index").and_then(Value::as_u64).and_then(|index| usize::try_from(index).ok()).unwrap_or(self.session.active);
+                    if self.session.docs.get(target).is_some_and(|tab| tab.branch_of.is_none()) {
+                        self.account_intent(AccountIntent::Close);
+                        return true;
+                    }
+                }
+                "file.save" | "file.saveAs" => {
+                    self.account_intent(AccountIntent::Save { save_as: id == "file.saveAs" });
+                    return true;
+                }
+                "file.open" | "file.openRecent" | "file.recover" | "file.revert" | "file.duplicate" | "file.markSaved" => {
+                    self.show_error("Use the WebOS account commands to manage this FigCraft project.".into());
+                    return true;
+                }
+                _ => {}
+            }
+        }
+        false
     }
 
     fn run_command(&mut self, id: &str, params: &Value) -> figcraft_engine::Result<Value> {
@@ -107,6 +151,9 @@ impl FigApp {
     /// [`run`](Self::run) for something the user did (a dialog, a drop, a paste, a recent file):
     /// a file it imports shows its import report. Programmatic calls use `run` and never open one.
     pub fn run_user(&mut self, id: &str, params: Value) -> Option<Value> {
+        if self.account_command(id, &params) {
+            return None;
+        }
         match self.run_command(id, &params) {
             Ok(result) => {
                 self.user_ran(id, params, &result);
@@ -124,6 +171,9 @@ impl FigApp {
     /// [`run_user`](Self::run_user) that hands its error back instead of showing it, for a caller
     /// that has something else to fall back on.
     pub(crate) fn try_run_user(&mut self, id: &str, params: Value) -> figcraft_engine::Result<Value> {
+        if self.account_command(id, &params) {
+            return Err(figcraft_engine::EngineError::Other("The WebOS window handles this file command.".into()));
+        }
         let result = self.run_command(id, &params)?;
         self.user_ran(id, params, &result);
         Ok(result)
@@ -361,6 +411,7 @@ impl FigApp {
                     }
                 }
                 "preview.close" => self.ui.preview = None,
+                "open.help" if self.services.account_window() => self.ui.shortcuts_panel = true,
                 "open.help" => self.services.open_url("https://getartcraft.com/apps/figcraft"),
                 // A link in text activated while editing (`text.openLink`): the engine checked it
                 // is a web or mail link.
@@ -498,5 +549,27 @@ impl FigApp {
         // it asks to be woken when the soonest timer runs out.
         crate::timer_music::sync(self, ctx);
         self.logic_ticked = true;
+    }
+}
+
+#[cfg(test)]
+mod workspace_help_tests {
+    use super::*;
+
+    struct Workspace;
+    impl crate::Services for Workspace {
+        fn account_window(&self) -> bool {
+            true
+        }
+        fn open_url(&mut self, url: &str) {
+            panic!("workspace help opened {url}");
+        }
+    }
+
+    #[test]
+    fn help_page_displays_the_keyboard_reference_in_an_account_window() {
+        let mut app = FigApp::new(figcraft_engine::Session::default(), Box::new(Workspace));
+        app.run("help.page", json!({}));
+        assert!(app.ui.shortcuts_panel);
     }
 }

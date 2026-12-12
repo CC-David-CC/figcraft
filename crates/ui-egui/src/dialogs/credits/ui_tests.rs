@@ -179,7 +179,7 @@ fn switching_the_contributors_view_keeps_its_size() {
         u.set_view(View { table, ..View::default() });
         let mut r = Rect::NOTHING;
         for _ in 0..3 {
-            r = u.frame(vec![], |ui| contributors_in(ui, &list, 1));
+            r = u.frame(vec![], |ui| contributors_in(ui, &list, 1, true));
         }
         r.height()
     };
@@ -190,7 +190,7 @@ fn switching_the_contributors_view_keeps_its_size() {
 #[test]
 fn clicking_a_header_sorts_by_it() {
     let list = people(12);
-    let draw = |ui: &mut egui::Ui| contributors_in(ui, &list, 1);
+    let draw = |ui: &mut egui::Ui| contributors_in(ui, &list, 1, true);
     let mut u = Ui::new();
     u.set_view(View { table: true, ..View::default() });
     let mut r = Rect::NOTHING;
@@ -223,7 +223,7 @@ fn empty_tables_draw_a_note() {
     let mut u = Ui::new();
     for table in [false, true] {
         u.set_view(View { table, ..View::default() });
-        let r = u.frame(vec![], |ui| contributors_in(ui, &[], 0));
+        let r = u.frame(vec![], |ui| contributors_in(ui, &[], 0, true));
         assert!(r.height() > 0.0 && r.height() < LIST_HEIGHT, "{r:?}");
     }
     let r = u.frame(vec![], |ui| models_in(ui, &[], 0));

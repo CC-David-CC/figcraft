@@ -252,11 +252,15 @@ const MIN_COLUMN: f32 = 28.0;
 
 /// About ▸ Contributors: a name toggle, a sort, and the list as a grab bag or a table.
 pub fn contributors_ui(ui: &mut egui::Ui) {
-    contributors_in(ui, CONTRIBUTORS, TOTAL_COMMITS);
+    contributors_with_links(ui, true);
+}
+
+pub(super) fn contributors_with_links(ui: &mut egui::Ui, show_profiles: bool) {
+    contributors_in(ui, CONTRIBUTORS, TOTAL_COMMITS, show_profiles);
 }
 
 /// [`contributors_ui`] over a given list (tests pass their own).
-fn contributors_in(ui: &mut egui::Ui, contributors: &[Contributor], total_commits: u64) {
+fn contributors_in(ui: &mut egui::Ui, contributors: &[Contributor], total_commits: u64, show_profiles: bool) {
     let t = Tokens::get(ui.ctx());
     let id = egui::Id::unique("credits_view");
     let mut v = ui.data_mut(|d| d.get_temp::<View>(id)).unwrap_or_default();
@@ -296,7 +300,7 @@ fn contributors_in(ui: &mut egui::Ui, contributors: &[Contributor], total_commit
     if list.is_empty() {
         ui.label(RichText::new(tr("No contributor data was built into this copy.")).color(t.text_secondary));
     } else if v.table {
-        table(ui, &list, &mut v, LIST_HEIGHT);
+        table(ui, &list, &mut v, LIST_HEIGHT, show_profiles);
     } else {
         egui::ScrollArea::vertical().id_salt("credits_bag").auto_shrink([false, false]).max_height(LIST_HEIGHT).show(ui, |ui| {
             // Spacing alone separates the names: a "·" between them started some lines.
@@ -309,7 +313,7 @@ fn contributors_in(ui: &mut egui::Ui, contributors: &[Contributor], total_commit
             ui.spacing_mut().interact_size.y = 0.0;
             ui.horizontal_wrapped(|ui| {
                 for c in &list {
-                    link(ui, c, v.names);
+                    contributor_name(ui, c, v.names, show_profiles);
                 }
             });
         });
@@ -325,8 +329,10 @@ fn table_height(ui: &egui::Ui, rows: usize) -> f32 {
     (TABLE_HEADER_H + body).min(LIST_HEIGHT)
 }
 
-fn link(ui: &mut egui::Ui, c: &Contributor, names: NameMode) -> egui::Response {
-    ui.hyperlink_to(c.name(names), format!("https://github.com/{}", c.login)).on_hover_text(c.summary())
+fn contributor_name(ui: &mut egui::Ui, c: &Contributor, names: NameMode, show_profile: bool) -> egui::Response {
+    let name = c.name(names);
+    let response = if show_profile { ui.hyperlink_to(name, format!("https://github.com/{}", c.login)) } else { ui.label(name) };
+    response.on_hover_text(c.summary())
 }
 
 fn text_width(ui: &egui::Ui, text: &str, font: &egui::FontId) -> f32 {
@@ -407,7 +413,7 @@ fn contributor_widths(ui: &egui::Ui, list: &[&Contributor]) -> Vec<Option<f32>> 
 }
 
 /// The Contributors table; clicking a header sorts by it (again reverses it).
-fn table(ui: &mut egui::Ui, list: &[&Contributor], v: &mut View, height: f32) {
+fn table(ui: &mut egui::Ui, list: &[&Contributor], v: &mut View, height: f32, show_profiles: bool) {
     let t = Tokens::get(ui.ctx());
     let names = v.names;
     let widths = contributor_widths(ui, list);
@@ -440,7 +446,7 @@ fn table(ui: &mut egui::Ui, list: &[&Contributor], v: &mut View, height: f32) {
                 let Some(c) = list.get(row.index()) else { return };
                 row.col(|ui| {
                     ui.add_space(CELL_PAD);
-                    link(ui, c, names);
+                    contributor_name(ui, c, names, show_profiles);
                 });
                 for k in SortKey::ALL.into_iter().skip(1) {
                     row.col(|ui| cell(ui, k.numeric(), &k.cell(c)));

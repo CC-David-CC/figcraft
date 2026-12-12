@@ -510,6 +510,10 @@ pub fn on_close_request(app: &mut FigApp, ctx: &Context) {
 /// close path ([`FigApp::close_path`]), from the main window's `logic`, which runs even while the
 /// window is minimised.
 pub(crate) fn close_decision(app: &mut FigApp, ctx: &Context) -> CloseDecision {
+    if app.services.account_window() {
+        request_close(app, ctx);
+        return CloseDecision::Hold;
+    }
     if app.ui.quit {
         return CloseDecision::Close;
     }
@@ -523,6 +527,9 @@ pub(crate) fn close_decision(app: &mut FigApp, ctx: &Context) -> CloseDecision {
 /// Closing the last window quits without asking when quitting keeps the unsaved files
 /// ([`FigApp::quit_keeps_unsaved`]).
 pub(crate) fn request_close(app: &mut FigApp, ctx: &Context) {
+    if app.account_intent(crate::AccountIntent::Close) {
+        return;
+    }
     let quits = app.windows.current == 0 && app.windows.list.is_empty();
     let unsaved = !app.unsaved().is_empty();
     let keeps = unsaved && quits && app.quit_keeps_unsaved();
@@ -649,6 +656,9 @@ pub enum TabClose {
 /// changes (a branch tab's edits are in its main file already), else after the unsaved-changes
 /// question ([`confirm_close_tab`]).
 pub(crate) fn ask_close_tab(app: &mut FigApp, i: usize) {
+    if app.session.docs.get(i).is_some_and(|tab| tab.branch_of.is_none()) && app.account_intent(crate::AccountIntent::Close) {
+        return;
+    }
     let Some(d) = app.session.docs.get(i) else { return };
     if d.is_dirty() && d.branch_of.is_none() {
         app.ui.find = None;
