@@ -49,7 +49,10 @@ fn the_bell_lists_missed_messages_copies_one_and_clears_them() {
 
     let clipboard = Arc::new(Mutex::new(None));
     u.app.services = Box::new(Clipboard(clipboard.clone()));
-    let copy = at(&mut u, "Copy");
+    // The list shows newest first. AccessKit node order need not match the visual order.
+    let links = named(&mut u, "Copy");
+    assert_eq!(links.len(), 2);
+    let copy = links.iter().map(centre).min_by(|a, b| a.y.total_cmp(&b.y)).unwrap();
     u.app.control_synthetic = true;
     click(&mut u, copy);
     assert_eq!(*clipboard.lock().unwrap(), None, "an injected click leaves the system clipboard alone");

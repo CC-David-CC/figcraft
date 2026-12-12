@@ -59,8 +59,11 @@ fn row_under_search(u: &mut Ui, name: &str) -> (f64, f64, f64) {
     let out = u.frame_output(vec![]);
     let nodes = out.platform_output.accesskit_update.expect("an AccessKit update").nodes;
     let row = nodes.iter().map(|(_, n)| n).find(|n| n.role() == Role::RadioButton && n.label() == Some(name)).expect("the row");
-    let search = nodes.iter().map(|(_, n)| n).find(|n| n.role() == Role::TextInput).expect("the search field");
-    let (r, s) = (row.bounds().expect("row bounds"), search.bounds().expect("search bounds"));
+    let r = row.bounds().expect("row bounds");
+    // The document name is also a text input. Use the field in the picker column.
+    let mut fields = nodes.iter().filter(|(_, n)| n.role() == Role::TextInput).filter_map(|(_, n)| n.bounds()).filter(|s| s.x0 < r.x1 && s.x1 > r.x0);
+    let s = fields.next().expect("the search field in the picker");
+    assert!(fields.next().is_none(), "the picker has one search field");
     (r.y0, r.y1, s.y1)
 }
 

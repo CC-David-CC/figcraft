@@ -293,7 +293,7 @@ fn apply(op: ExprOp, vals: &[VariableValue]) -> Option<VariableValue> {
         Add => fold(|a, b| Some(a + b)),
         Subtract => fold(|a, b| Some(a - b)),
         Multiply => fold(|a, b| Some(a * b)),
-        Divide => fold(|a, b| (b != 0.0).then(|| a / b)),
+        Divide => fold(|a, b| if b != 0.0 { Some(a / b) } else { None }),
         Equals | NotEqual => {
             let (first, rest) = vals.split_first()?;
             if rest.is_empty() {
