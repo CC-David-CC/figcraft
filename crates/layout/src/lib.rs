@@ -504,15 +504,19 @@ fn flow_items(doc: &Document, kids: &[NodeId], horizontal: bool, hug_main: bool,
         // only when the two agree, which a rotation (other than a half turn) breaks.
         let [_, skew_y, skew_x, _, _, _] = node.transform.as_coeffs();
         let unrotated = skew_y.abs() < 1e-9 && skew_x.abs() < 1e-9;
-        let locked_cross_per_main = (node.constrain_proportions
+        let locked_cross_per_main = if node.constrain_proportions
             && one_axis_fills_the_other_is_fixed
             && unrotated
             && !wraps
             && !matches!(node.kind, NodeKind::Text(_))
             && main > 0.0
-            && cross > 0.0)
-            .then(|| cross / main)
-            .filter(|r| r.is_finite());
+            && cross > 0.0
+        {
+            Some(cross / main)
+        } else {
+            None
+        }
+        .filter(|r| r.is_finite());
         items.push(Item {
             id: *child,
             main: if horizontal { w } else { h },
