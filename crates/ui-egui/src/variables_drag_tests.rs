@@ -96,7 +96,7 @@ fn a_variable_dropped_among_another_groups_rows_joins_that_group_under_a_free_na
     let (red, small) = (row(&mut u, "red"), row(&mut u, "small"));
     drop(&mut u, red, small + UPPER);
     let n = names(&u);
-    assert!(n.contains(&"space/red".to_string()) && !n.contains(&"color/red".to_string()), "red moves into space: {n:?}");
+    assert!(n.iter().any(|i| i == "space/red") && !n.iter().any(|i| i == "color/red"), "red moves into space: {n:?}");
     let at = |n: &[String], x: &str| n.iter().position(|v| v == x).unwrap();
     assert_eq!(at(&n, "space/red") + 1, at(&n, "space/small"), "just before the row it was dropped on: {n:?}");
 
@@ -105,7 +105,7 @@ fn a_variable_dropped_among_another_groups_rows_joins_that_group_under_a_free_na
     let large = row(&mut u, "large");
     drop(&mut u, blue, large + LOWER);
     let n = names(&u);
-    assert!(n.contains(&"space/blue 2".to_string()) && n.contains(&"space/blue".to_string()), "{n:?}");
+    assert!(n.iter().any(|i| i == "space/blue 2") && n.iter().any(|i| i == "space/blue"), "{n:?}");
     assert!(!n.iter().any(|x| x == "color/blue"), "{n:?}");
 }
 
@@ -263,7 +263,7 @@ fn a_variable_dropped_on_a_sidebar_group_goes_into_it_first() {
     // All variables is the top level.
     let (large, all) = (row(&mut u, "large"), side(&mut u, "All variables"));
     drop(&mut u, large, all);
-    assert!(names(&u).contains(&"large".to_string()), "{:?}", names(&u));
+    assert!(names(&u).iter().any(|i| i == "large"), "{:?}", names(&u));
 
     u.app.run("edit.undo", json!({}));
     u.app.run("edit.undo", json!({}));
@@ -276,7 +276,7 @@ fn a_group_dropped_on_another_nests_in_it_but_never_in_itself() {
     let (space, color) = (side(&mut u, "space"), side(&mut u, "color"));
     drop(&mut u, space, color);
     let n = names(&u);
-    assert!(n.contains(&"color/space/small".to_string()) && n.contains(&"color/space/large".to_string()), "{n:?}");
+    assert!(n.iter().any(|i| i == "color/space/small") && n.iter().any(|i| i == "color/space/large"), "{n:?}");
 
     // Into its own subgroup: nothing changes.
     let before = names(&u);
@@ -287,7 +287,7 @@ fn a_group_dropped_on_another_nests_in_it_but_never_in_itself() {
     // On All variables: out to the top level.
     let (brand, all) = (side(&mut u, "brand"), side(&mut u, "All variables"));
     drop(&mut u, brand, all);
-    assert!(names(&u).contains(&"brand/primary".to_string()), "{:?}", names(&u));
+    assert!(names(&u).iter().any(|i| i == "brand/primary"), "{:?}", names(&u));
 }
 
 #[test]

@@ -50,15 +50,15 @@ fn arrows_nudge_while_measuring_and_the_distance_follows() {
     u.frame_with(vec![Event::PointerMoved(over)], alt);
     let shapes = flat(&u.frame_with(vec![Event::PointerMoved(over)], alt).shapes);
     assert!(u.app.session.tool.overlay.measure_box.is_some(), "Alt over the other layer measures to it");
-    assert!(labels(&u).contains(&"100".to_string()), "the gap: {:?}", labels(&u));
+    assert!(labels(&u).iter().any(|i| i == "100"), "the gap: {:?}", labels(&u));
     assert_eq!(drew(&shapes, "100 × 40"), (false, false), "measuring hides the handles and size label");
 
     press(&mut u, Key::ArrowUp, alt, over);
     assert_eq!(top(&u, lower), 139.0, "Alt+Up nudges by the small step");
-    assert!(labels(&u).contains(&"99".to_string()), "the gap follows the nudge: {:?}", labels(&u));
+    assert!(labels(&u).iter().any(|i| i == "99"), "the gap follows the nudge: {:?}", labels(&u));
 
     press(&mut u, Key::ArrowUp, shift_alt, over);
     assert_eq!(top(&u, lower), 129.0, "Shift+Alt+Up nudges by the big step");
-    assert!(labels(&u).contains(&"89".to_string()), "the gap follows the big nudge: {:?}", labels(&u));
+    assert!(labels(&u).iter().any(|i| i == "89"), "the gap follows the big nudge: {:?}", labels(&u));
     assert_eq!(top(&u, upper), 0.0, "the measured layer stays put");
 }

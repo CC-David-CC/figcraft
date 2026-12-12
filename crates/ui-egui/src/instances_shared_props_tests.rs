@@ -59,8 +59,8 @@ fn two_selected_instances_show_their_shared_variant_properties_and_set_them_toge
     let variant = |name: &str| variants.iter().find(|v| v.0 == name).unwrap().1;
 
     let shown = combos(&tree(&mut u));
-    assert!(shown.contains(&"Mixed".to_string()), "Size differs between them: {shown:?}");
-    assert!(shown.contains(&"Default".to_string()), "State is the same: {shown:?}");
+    assert!(shown.iter().any(|i| i == "Mixed"), "Size differs between them: {shown:?}");
+    assert!(shown.iter().any(|i| i == "Default"), "State is the same: {shown:?}");
 
     pick(&mut u, "Mixed", "L");
     assert_eq!(instances.iter().map(|i| main_of(&u, *i)).collect::<Vec<_>>(), [variant("Size=L, State=Default"); 2]);

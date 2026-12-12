@@ -22,6 +22,14 @@ pub(crate) const TOGGLE_NOTES: &[(&str, &str, &str)] = &[
 ];
 
 impl FigApp {
+    fn edit_board_text(&mut self, data: &serde_json::Value) {
+        if let Some(id) = data.get("id").and_then(figcraft_engine::params::id_of)
+            && let Err(e) = figcraft_engine::board::edit_text(&mut self.session, id)
+        {
+            self.toast(e.to_string());
+        }
+    }
+
     /// Dismiss the composer after a successful switch away from the Comment tool.
     pub(crate) fn clear_comment_draft_after_tool_set(&mut self, id: &str, succeeded: bool) {
         if id == "tool.set" && succeeded && self.session.tool.tool != figcraft_engine::tools::ToolId::Comment {
@@ -287,13 +295,7 @@ impl FigApp {
                 "palette.actions" => menus::toggle_palette(&mut self.ui),
                 "panel.design" if self.session.doc().is_ok_and(figcraft_engine::board::is_board) => self.ui.board_panel = !self.ui.board_panel,
                 "panel.design" => self.ui.right_tab = RightTab::Design,
-                "board.editText" => {
-                    if let Some(id) = r.data.get("id").and_then(figcraft_engine::params::id_of)
-                        && let Err(e) = figcraft_engine::board::edit_text(&mut self.session, id)
-                    {
-                        self.toast(e.to_string());
-                    }
-                }
+                "board.editText" => self.edit_board_text(&r.data),
                 "document.editSource" => self.edit_document_source(),
                 // A document's variable link (`document.followLink`): the engine found the variable.
                 "variable.open" => {

@@ -37,8 +37,8 @@ fn a_selected_variants_dropdown_shows_and_sets_its_own_value() {
     // The dropdowns show this variant's values, not the default's (Top right, S).
     let nodes = tree(&mut u);
     let shown = combos(&nodes);
-    assert!(shown.contains(&"Down left".to_string()) && shown.contains(&"S".to_string()), "the variant's own values: {shown:?}");
-    assert!(!shown.contains(&"Top right".to_string()), "not the set's default: {shown:?}");
+    assert!(shown.iter().any(|i| i == "Down left") && shown.iter().any(|i| i == "S"), "the variant's own values: {shown:?}");
+    assert!(!shown.iter().any(|i| i == "Top right"), "not the set's default: {shown:?}");
 
     // Choosing L for Size renames this variant; the others and every place stay.
     let size = nodes.iter().find(|n| n.role() == Role::ComboBox && n.value() == Some("S")).expect("the Size dropdown");
@@ -141,7 +141,7 @@ fn a_selected_variant_shows_its_current_values_and_the_set_edits_the_properties(
     let shown = labels(&nodes);
     assert!(!shown.iter().any(|l| l == "Delete property" || l == "Add variant with a new value"), "no set editor: {shown:?}");
     let values = combos(&nodes);
-    assert!(values.contains(&"Down left".to_string()) && !values.contains(&"Top right".to_string()), "this variant's value: {values:?}");
+    assert!(values.iter().any(|i| i == "Down left") && !values.iter().any(|i| i == "Top right"), "this variant's value: {values:?}");
     let to_set = nodes.iter().find(|n| n.label() == Some("Select component set") && n.bounds().is_some()).expect("the button");
     click(&mut u, centre(to_set));
     u.frame(vec![]);

@@ -157,7 +157,7 @@ fn bulk_move_to_a_group_renames_every_selected_variable_in_one_step() {
     assert_eq!(now, ["alpha", "echo", "space/bravo", "space/charlie", "space/delta", "space/zero"]);
     assert_eq!(u.app.session.undo_labels(100).len(), before + 1, "one undo step");
     u.app.session.undo().unwrap();
-    assert!(names(&u).contains(&"bravo".to_string()) && names(&u).contains(&"delta".to_string()));
+    assert!(names(&u).iter().any(|i| i == "bravo") && names(&u).iter().any(|i| i == "delta"));
 }
 
 #[test]
@@ -348,7 +348,7 @@ fn a_second_duplicate_group_takes_the_next_free_name() {
     duplicate_group(&mut u, "space");
     duplicate_group(&mut u, "space");
     let n = names(&u);
-    assert!(n.contains(&"space 2/sm".to_string()) && n.contains(&"space 3/md".to_string()), "{n:?}");
+    assert!(n.iter().any(|i| i == "space 2/sm") && n.iter().any(|i| i == "space 3/md"), "{n:?}");
     assert_eq!(n.len(), 6);
 }
 

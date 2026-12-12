@@ -22,7 +22,7 @@ fn palette_runs_record_recents_newest_first_and_capped() {
     assert_eq!(r.len(), figcraft_engine::MAX_RECENT_ACTIONS, "recents are capped: {r:?}");
     assert_eq!(r[0], "command:view.zoomIn", "a re-run moves to the front: {r:?}");
     assert_eq!(r.iter().filter(|k| k.as_str() == "command:view.zoomIn").count(), 1, "no duplicates: {r:?}");
-    assert!(!r.contains(&"command:view.zoomOut".to_string()), "the oldest drops out: {r:?}");
+    assert!(!r.iter().any(|i| i == "command:view.zoomOut"), "the oldest drops out: {r:?}");
 }
 
 #[test]

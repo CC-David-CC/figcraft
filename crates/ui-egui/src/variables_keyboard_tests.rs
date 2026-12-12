@@ -139,7 +139,7 @@ fn move_to_takes_a_group_where_a_drop_would_in_one_undo_step() {
     assert_eq!(focused(&u), "space");
     keys(&mut u, &[Key::Enter]);
     assert!(!menu_open(&u));
-    assert!(variables(&u).contains(&"space/brand/red".to_string()), "{:?}", variables(&u));
+    assert!(variables(&u).iter().any(|i| i == "space/brand/red"), "{:?}", variables(&u));
     assert_eq!(focused(&u), "brand", "the keyboard goes along with the group");
     u.app.run("edit.undo", json!({}));
     assert_eq!(variables(&u), before, "one undo step");
@@ -148,7 +148,7 @@ fn move_to_takes_a_group_where_a_drop_would_in_one_undo_step() {
     menu(&mut u);
     down_to(&mut u, "Move to");
     keys(&mut u, &[Key::ArrowRight, Key::Enter]);
-    assert!(variables(&u).contains(&"brand/red".to_string()), "out of its parent, to the top level: {:?}", variables(&u));
+    assert!(variables(&u).iter().any(|i| i == "brand/red"), "out of its parent, to the top level: {:?}", variables(&u));
     assert_eq!(focused(&u), "brand");
 }
 
@@ -173,7 +173,7 @@ fn a_click_in_move_to_gives_the_keyboard_back_to_the_group() {
     keys(&mut u, &[Key::ArrowRight, Key::ArrowDown]);
     click_focused(&mut u);
     assert!(!menu_open(&u));
-    assert!(variables(&u).contains(&"space/brand/red".to_string()), "{:?}", variables(&u));
+    assert!(variables(&u).iter().any(|i| i == "space/brand/red"), "{:?}", variables(&u));
     assert_eq!(focused(&u), "brand");
 }
 
@@ -196,7 +196,7 @@ fn one_variable_moves_to_a_new_group_of_its_own_and_keeps_the_keyboard() {
     menu(&mut u);
     down_to(&mut u, "Move to new group");
     keys(&mut u, &[Key::Enter]);
-    assert!(variables(&u).contains(&"color/New group/green".to_string()), "{:?}", variables(&u));
+    assert!(variables(&u).iter().any(|i| i == "color/New group/green"), "{:?}", variables(&u));
     assert_eq!(focused(&u), "green");
 }
 
@@ -212,7 +212,7 @@ fn a_searched_variable_still_shows_after_it_moves_to_a_new_group() {
     down_to(&mut u, "Move to new group");
     keys(&mut u, &[Key::Enter]);
     // Its new name, color/New group/green, isn't what was searched for.
-    assert!(variables(&u).contains(&"color/New group/green".to_string()), "{:?}", variables(&u));
+    assert!(variables(&u).iter().any(|i| i == "color/New group/green"), "{:?}", variables(&u));
     assert_eq!(focused(&u), "green");
     assert_eq!(u.app.ui.variables.as_ref().unwrap().selected.len(), 1, "still selected");
 }
@@ -233,7 +233,7 @@ fn a_rename_or_a_delete_from_the_keyboard_leaves_it_on_a_row() {
     );
     u.frame(vec![Event::Text("logo".into())]);
     keys(&mut u, &[Key::Enter]);
-    assert!(variables(&u).contains(&"color/logo/red".to_string()), "{:?}", variables(&u));
+    assert!(variables(&u).iter().any(|i| i == "color/logo/red"), "{:?}", variables(&u));
     assert_eq!(focused(&u), "logo", "the renamed group's row");
 
     menu(&mut u);
@@ -246,6 +246,6 @@ fn a_rename_or_a_delete_from_the_keyboard_leaves_it_on_a_row() {
     menu(&mut u);
     down_to(&mut u, "Delete variable");
     keys(&mut u, &[Key::Enter]);
-    assert!(!variables(&u).contains(&"color/green".to_string()));
+    assert!(!variables(&u).iter().any(|i| i == "color/green"));
     assert_eq!(focused(&u), "Theme", "the same for a variable");
 }

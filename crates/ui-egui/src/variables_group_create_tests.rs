@@ -155,7 +155,7 @@ fn a_long_table_creates_from_its_top_and_shows_the_new_row() {
     let number = text_center(&flat(&u.frame_output(vec![]).shapes), "Number");
     click(&mut u, number, PointerButton::Primary);
     type_and_enter(&mut u, "first");
-    assert!(names(&u).contains(&"first".to_string()), "{:?}", names(&u));
+    assert!(names(&u).iter().any(|i| i == "first"), "{:?}", names(&u));
 
     // Scroll to the end, where the button below the rows is.
     let table = Pos2::new(top.x, top.y + 200.0);
@@ -240,7 +240,7 @@ fn a_new_variable_in_a_table_scrolled_sideways_shows_its_name_field() {
     let field = x_of(&mut u, "Number");
     assert!(field.is_some_and(|x| w.x_range().contains(x)), "the name field at {field:?} is in the window {w:?}");
     type_and_enter(&mut u, "first");
-    assert!(names(&u).contains(&"first".to_string()), "{:?}", names(&u));
+    assert!(names(&u).iter().any(|i| i == "first"), "{:?}", names(&u));
 }
 
 /// At the window's narrowest, the search field gives way: + Create variable above the table sits
