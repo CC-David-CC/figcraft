@@ -117,8 +117,11 @@ fn target<'a>(doc: &'a Document, sel: &[NodeId], zoom: f64) -> Option<(NodeId, &
     let t = doc.world_transform(*id);
     let s = t.determinant().abs().sqrt();
     let ok = !n.locked && n.visible && zoom.is_finite() && zoom > 0.0 && s.is_finite() && s > 1e-9;
-    (ok && n.width.min(n.height) * s * zoom >= MIN_PX && n.kind.has_corner_radius() && !matches!(n.kind, NodeKind::Vector { .. }))
-        .then(|| (*id, n, t, INSET_PX / (zoom * s)))
+    if ok && n.width.min(n.height) * s * zoom >= MIN_PX && n.kind.has_corner_radius() && !matches!(n.kind, NodeKind::Vector { .. }) {
+        Some((*id, n, t, INSET_PX / (zoom * s)))
+    } else {
+        None
+    }
 }
 
 /// The selected text whose size handle shows (only it, not locked nor in a locked layer, visible, at least
